@@ -8,7 +8,7 @@
 
 <main class="dash-content">
 
-    <h2 class="greeting">Halo, Naura!</h2>
+    <h2 class="greeting">Halo, {{ auth()->user()->name }}!</h2>
 
     <p class="greeting-sub">
         Rabu, 4 November 2026 · Tetap fokus, garis akhir sudah dekat.
@@ -228,72 +228,5 @@
 
 @push('scripts')
 
-<script>
-    // MODAL RATING
-
-    var modal = document.getElementById('rating-modal');
-    var openButton = document.getElementById('open-rating');
-    var closeButton = document.getElementById('rating-close');
-    var cancelButton = document.getElementById('rating-cancel');
-    var sendButton = document.getElementById('rating-send');
-
-    var stars = document.querySelectorAll('#rating-modal .star');
-    var text = document.getElementById('rating-text');
-    var count = document.getElementById('rating-count');
-
-    var rating = 0;
-
-    function openModal() {
-        modal.classList.add('open');
-        document.body.classList.add('modal-open');
-    }
-
-    function closeModal() {
-        modal.classList.remove('open');
-        document.body.classList.remove('modal-open');
-    }
-
-    function paint(n) {
-        stars.forEach(function(s, i) {
-            s.classList.toggle('on', i < n);
-        });
-    }
-
-    openButton.addEventListener('click', openModal);
-
-    closeButton.addEventListener('click', closeModal);
-    cancelButton.addEventListener('click', closeModal);
-
-    modal.addEventListener('click', function(e) {
-        if (e.target === modal) closeModal();
-    });
-
-    document.addEventListener('keydown', function(e) {
-        if (e.key === 'Escape') closeModal();
-    });
-
-    stars.forEach(function(star, i) {
-
-        star.addEventListener('mouseenter', function() {
-            paint(i + 1);
-        });
-
-        star.addEventListener('mouseleave', function() {
-            paint(rating);
-        });
-
-        star.addEventListener('click', function() {
-            rating = i + 1;
-            paint(rating);
-        });
-
-    });
-
-    text.addEventListener('input', function() {
-        count.textContent = text.value.length + '/200';
-    });
-
-    sendButton.addEventListener('click', closeModal);
-</script>
-
+ <script src="{{ asset('assets/app.js') }}"></script>
 @endpush

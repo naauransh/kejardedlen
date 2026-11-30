@@ -7,7 +7,8 @@
 @section('content')
     <main class="dash-content">
 
-        <form class="at-card" action="#" method="post">
+        <form method="POST" action="{{ route('user.mytasks.store') }}" class="at-card">
+            @csrf
 
             <h2 class="at-title">Tambah tugas</h2>
             <p class="at-sub">Isi detail tugas dan pecah menjadi langkah kecil.</p>
@@ -43,7 +44,7 @@
             <div class="at-row">
                 <div class="at-field">
                     <label for="deadline">Deadline</label>
-                    <input type="date" id="deadline" name="deadline">
+                    <input type="date" id="deadline" name="deadline" required>
                 </div>
 
                 <div class="at-field">
@@ -65,7 +66,7 @@
 
                 <div class="at-subtask-add">
                     <input type="text" id="subtask-input" placeholder="Tambah sub-task..." aria-label="Tambah sub-task">
-                    <button type="button" class="at-btn-outline">Tambah</button>
+                    <button type="submit" class="at-btn-outline">Tambah</button>
                 </div>
 
                 <!-- Daftar sub-task yang sudah ditambahkan akan muncul di sini.

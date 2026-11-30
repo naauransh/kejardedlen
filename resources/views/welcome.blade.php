@@ -232,52 +232,7 @@
         </div>
     </div>
 
-    <script>
-        const button = document.getElementById('showReviews');
-
-        button.addEventListener('click', function() {
-            document.getElementById('reviewGrid').classList.toggle('show-all');
-
-            if (button.textContent.trim() === 'Lihat semua ulasan') {
-                button.textContent = 'Tampilkan lebih sedikit';
-            } else {
-                button.textContent = 'Lihat semua ulasan';
-            }
-        });
-
-        const toggle = document.getElementById('chat-toggle');
-        const chatBox = document.getElementById('chat-box');
-        const closeBtn = document.getElementById('chat-close');
-
-        toggle.addEventListener('click', () => chatBox.classList.toggle('open'));
-        closeBtn.addEventListener('click', () => chatBox.classList.remove('open'));
-
-        const input = document.getElementById('chat-text');
-        const sendBtn = document.getElementById('chat-send');
-        const messages = document.querySelector('.chat-messages');
-
-        function addMessage(text, who) {
-            const div = document.createElement('div');
-            div.className = `msg ${who}`;
-            div.textContent = text;
-            messages.appendChild(div);
-            messages.scrollTop = messages.scrollHeight;
-        }
-
-        function sendMessage() {
-            const text = input.value.trim();
-            if (!text) return;
-            addMessage(text, 'user');
-            input.value = '';
-            // nanti ganti bagian ini dengan panggilan ke API AI kamu
-            setTimeout(() => addMessage('Oke, aku bantu cek ya!', 'bot'), 600);
-        }
-
-        sendBtn.addEventListener('click', sendMessage);
-        input.addEventListener('keydown', e => {
-            if (e.key === 'Enter') sendMessage();
-        });
-    </script>
+    <script src="{{ asset('assets/app.js') }}"></script>
 </body>
 
 </html>
