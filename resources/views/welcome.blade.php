@@ -16,9 +16,9 @@
     <header class="hero">
         <nav class="navbar container">
             <a class="brand brand-light" href="#">
-                <span class="brand-icon">✓</span>
-                <span>KejarDedlen</span>
+                <img src="{{ asset('assets/logo.png') }}" alt="Kejar Dedlen" class="brand-logo">
             </a>
+            
             <button class="menu-toggle" aria-label="Buka menu">☰</button>
             <div class="nav-links">
                 <a href="#home">Home</a>

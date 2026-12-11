@@ -7,10 +7,13 @@
 
     <title>@yield('title') - KejarDedlen</title>
 
+    <link rel="icon" type="image/png" href="{{ asset('assets/logo1.png') }}">
+
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
 
     <!-- Custom CSS -->
     <link rel="stylesheet" href="{{ asset('assets/style.css') }}">
@@ -133,16 +136,8 @@
     {{-- SIDEBAR --}}
     <aside class="dash-sidebar">
 
-        <a href="{{ route('user.dashboard') }}" class="brand">
-            <span class="brand-icon">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3b4f86"
-                    stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="5 13 10 18 19 7" />
-                </svg>
-                <i class="brand-dot"></i>
-            </span>
-
-            <span class="brand-name">KejarDedlen</span>
+        <a href="{{ route('user.dashboard') }}" class="dash-brand">
+            <img src="{{ asset('assets/logo.png') }}" alt="Kejar Dedlen" class="dash-brand-logo">
         </a>
 
         <nav class="dash-nav">
@@ -154,14 +149,16 @@
                 <span class="nav-text">Dashboard</span>
             </a>
 
-            <a href="{{ route('user.mytasks.index') }}" class="{{ request()->routeIs('user.mytasks.index') ? 'active' : '' }}">
+            <a href="{{ route('user.mytasks.index') }}"
+                class="{{ request()->routeIs('user.mytasks.index') ? 'active' : '' }}">
                 <svg class="ic">
                     <use href="#i-task" />
                 </svg>
                 <span class="nav-text">Tugas Saya</span>
             </a>
 
-            <a href="{{ route('user.teamtasks.index') }}" class="{{ request()->routeIs('user.teamtasks.index') ? 'active' : '' }}">
+            <a href="{{ route('user.teamtasks.index') }}"
+                class="{{ request()->routeIs('user.teamtasks.index') ? 'active' : '' }}">
                 <svg class="ic">
                     <use href="#i-users" />
                 </svg>
