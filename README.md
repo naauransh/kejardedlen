@@ -4,13 +4,17 @@ KejarDedlen adalah aplikasi web untuk membantu mengatur tugas pribadi dan tugas 
 
 ## Fitur utama
 
-- Membuat, mengubah, mencari, dan memfilter tugas pribadi berdasarkan status dan prioritas.
-- Mengelola tugas kelompok, mengundang anggota, dan bekerja bersama dalam satu daftar tugas.
-- Menentukan status, prioritas, dan deadline untuk setiap tugas.
-- Membagi tugas menjadi sub-task dan memantau penyelesaiannya.
-- Melihat ringkasan progres, tugas yang terlambat, deadline terdekat, serta grafik tugas yang selesai.
-- Mengelola akun dan profil, termasuk pendaftaran, login, dan pemulihan kata sandi.
-- Memberikan rating dan ulasan aplikasi.
+- **Reset kata sandi:** pulihkan akses akun dengan mengatur kata sandi baru.
+- **Rating aplikasi:** bagikan penilaian dan pengalaman menggunakan KejarDedlen.
+- **Kolaborasi kelompok:** undang anggota dan bagikan tugas untuk dikerjakan bersama.
+- **Chat AI:** dapatkan bantuan seputar aplikasi dan pengelolaan tugas.
+- **To-do list (CRUD):** tambah, lihat, ubah, dan hapus tugas.
+- **Filter tugas:** temukan tugas berdasarkan kategori dan status.
+- **Grafik progres:** pantau status tugas melalui grafik donat dan grafik batang.
+- **Progres sub-task:** lihat jumlah sub-task yang telah selesai dibandingkan totalnya saat tugas ditandai selesai.
+- **Informasi pembuat tugas:** ketahui siapa yang membuat setiap tugas.
+- **Pengingat deadline:** kenali tugas yang mendekati tenggat atau sudah terlambat.
+- **Pengelolaan pengguna:** kelola akun dan informasi profil pengguna.
 
 ## Teknologi
 
