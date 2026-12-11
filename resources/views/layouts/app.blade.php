@@ -154,21 +154,21 @@
                 <span class="nav-text">Dashboard</span>
             </a>
 
-            <a href="{{ route('user.mytasks.index') }}" class="{{ request()->routeIs('tasks.*') ? 'active' : '' }}">
+            <a href="{{ route('user.mytasks.index') }}" class="{{ request()->routeIs('user.mytasks.index') ? 'active' : '' }}">
                 <svg class="ic">
                     <use href="#i-task" />
                 </svg>
                 <span class="nav-text">Tugas Saya</span>
             </a>
 
-            <a href="{{ route('user.teamtasks.index') }}" class="{{ request()->routeIs('team.*') ? 'active' : '' }}">
+            <a href="{{ route('user.teamtasks.index') }}" class="{{ request()->routeIs('user.teamtasks.index') ? 'active' : '' }}">
                 <svg class="ic">
                     <use href="#i-users" />
                 </svg>
                 <span class="nav-text">Kelompok</span>
             </a>
 
-            <a href="{{ route('profile') }}" class="{{ request()->routeIs('profile.*') ? 'active' : '' }}">
+            <a href="{{ route('profile') }}" class="{{ request()->routeIs('profile') ? 'active' : '' }}">
                 <svg class="ic">
                     <use href="#i-user" />
                 </svg>
@@ -197,7 +197,7 @@
 
             <h1>@yield('header-title')</h1>
 
-            <a href="#" class="user-pill">
+            <a href="{{ route('profile') }}" class="user-pill">
                 <span class="user-avatar">
                     {{ mb_substr(auth()->user()->name, 0, 1) }}
                 </span>

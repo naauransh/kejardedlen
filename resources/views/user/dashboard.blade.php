@@ -6,227 +6,298 @@
 
 @section('content')
 
-<main class="dash-content">
+    <main class="dash-content space-y-6">
 
-    <h2 class="greeting">Halo, {{ auth()->user()->name }}!</h2>
+        {{-- GREETING --}}
+        @php
+            \Carbon\Carbon::setLocale('id');
+        @endphp
 
-    <p class="greeting-sub">
-        Rabu, 4 November 2026 · Tetap fokus, garis akhir sudah dekat.
-    </p>
+        <section class="space-y-2">
+            <h2 class="greeting">Halo, {{ auth()->user()->name }}!</h2>
 
-    <div class="dash-alert">
-        <svg class="ic">
-            <use href="#i-clock" />
-        </svg>
-        1 tugas mendekati deadline
-    </div>
+            <p class="greeting-sub">
+                {{ \Carbon\Carbon::now()->translatedFormat('l, d F Y') }}
+                · Tetap fokus, garis akhir sudah dekat.
+            </p>
+        </section>
 
-    {{-- KARTU STATISTIK --}}
-    <section class="stat-grid">
+        {{-- DEADLINE ALERT --}}
+        @if ($upcomingTasks->isNotEmpty())
+            <div class="dash-alert">
+                <svg class="ic">
+                    <use href="#i-clock" />
+                </svg>
+                Ada {{ $upcomingTasks->count() }} tugas yang mendekati deadline
+            </div>
+        @endif
 
-        <div class="stat-box">
-            <span class="stat-icon">
-                <svg class="ic"><use href="#i-task" /></svg>
-            </span>
-            <div><strong>5</strong><small>Total tugas</small></div>
-        </div>
+        {{-- KARTU STATISTIK --}}
+        <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
 
-        <div class="stat-box">
-            <span class="stat-icon">
-                <svg class="ic"><use href="#i-clock" /></svg>
-            </span>
-            <div><strong>2</strong><small>Belum</small></div>
-        </div>
-
-        <div class="stat-box">
-            <span class="stat-icon">
-                <svg class="ic"><use href="#i-chart" /></svg>
-            </span>
-            <div><strong>1</strong><small>Proses</small></div>
-        </div>
-
-        <div class="stat-box">
-            <span class="stat-icon">
-                <svg class="ic"><use href="#i-check" /></svg>
-            </span>
-            <div><strong>2</strong><small>Selesai</small></div>
-        </div>
-
-    </section>
-
-    {{-- GRAFIK --}}
-    <section class="chart-grid">
-
-        <article class="panel">
-
-            <div class="panel-head">
-                <h3>Status tugas</h3>
-                <a href="#">Semua tugas</a>
+            <div class="stat-box flex items-center gap-4 min-w-0">
+                <span class="stat-icon shrink-0">
+                    <svg class="ic">
+                        <use href="#i-task" />
+                    </svg>
+                </span>
+                <div class="min-w-0">
+                    <strong>{{ $totalMyTasks }}</strong>
+                    <small>Total Tugas Saya</small>
+                </div>
             </div>
 
-            <div class="status-body">
-
-                <div class="donut">
-
-                    <svg viewBox="0 0 160 160" aria-hidden="true">
-                        <circle class="ring ring-belum" cx="80" cy="80" r="60"
-                            pathLength="100" stroke-dasharray="40 60" stroke-dashoffset="0" />
-
-                        <circle class="ring ring-proses" cx="80" cy="80" r="60"
-                            pathLength="100" stroke-dasharray="20 80" stroke-dashoffset="-40" />
-
-                        <circle class="ring ring-selesai" cx="80" cy="80" r="60"
-                            pathLength="100" stroke-dasharray="40 60" stroke-dashoffset="-60" />
+            <div class="stat-box flex items-center gap-4 min-w-0">
+                <span class="stat-icon shrink-0">
+                    <svg class="ic">
+                        <use href="#i-users" />
                     </svg>
+                </span>
+                <div class="min-w-0">
+                    <strong>{{ $totalTeamTasks }}</strong>
+                    <small>Total Tugas Kelompok</small>
+                </div>
+            </div>
 
-                    <div class="donut-center">
-                        <strong>5</strong>
-                        <small>Total</small>
+            <div class="stat-box flex items-center gap-4 min-w-0">
+                <span class="stat-icon shrink-0">
+                    <svg class="ic">
+                        <use href="#i-clock" />
+                    </svg>
+                </span>
+                <div class="min-w-0">
+                    <strong>{{ $totalOverdueTasks }}</strong>
+                    <small>Tugas Terlambat</small>
+                </div>
+            </div>
+
+        </section>
+
+        {{-- GRAFIK --}}
+        <section class="grid grid-cols-1 xl:grid-cols-2 gap-5">
+
+            {{-- GRAFIK DONAT --}}
+            <article class="panel min-w-0">
+
+                <div class="panel-head flex flex-wrap items-center justify-between gap-3">
+                    <h3>Status tugas</h3>
+                    <select class="tk-select" id="filterTaskType" name="task_type" aria-label="Filter jenis tugas">
+                        <option value="semua" selected>Semua Tugas</option>
+                        <option value="my-task">Tugas Saya</option>
+                        <option value="team-task">Tugas Kelompok</option>
+                    </select>
+                </div>
+
+
+
+                <div class="status-body" id="task-chart" data-chart='@json($chartData)'>
+
+                    <div class="donut" id="taskDonut">
+
+                        <svg viewBox="0 0 160 160" aria-hidden="true">
+                            <circle class="ring ring-belum" cx="80" cy="80" r="60" pathLength="100" />
+
+                            <circle class="ring ring-proses" cx="80" cy="80" r="60" pathLength="100" />
+
+                            <circle class="ring ring-selesai" cx="80" cy="80" r="60" pathLength="100" />
+                        </svg>
+
+                        <div class="donut-center">
+                            <strong id="donut-total">0</strong>
+                            <small>Total</small>
+                        </div>
+
                     </div>
+
+                    <ul class="legend">
+                        <li>
+                            <i class="dot dot-belum"></i>
+                            <span>Belum dikerjakan</span>
+                            <b id="count-belum">0</b>
+                        </li>
+                        <li>
+                            <i class="dot dot-proses"></i>
+                            <span>Proses</span>
+                            <b id="count-proses">0</b>
+                        </li>
+                        <li>
+                            <i class="dot dot-selesai"></i>
+                            <span>Selesai</span>
+                            <b id="count-selesai">0</b>
+                        </li>
+                    </ul>
 
                 </div>
 
-                <ul class="legend">
-                    <li><i class="dot dot-belum"></i><span>Belum dikerjakan</span><b>2</b></li>
-                    <li><i class="dot dot-proses"></i><span>Proses</span><b>1</b></li>
-                    <li><i class="dot dot-selesai"></i><span>Selesai</span><b>2</b></li>
-                </ul>
 
-            </div>
-        </article>
-
-        <article class="panel">
-
-            <div class="panel-head">
-                <h3>Tugas selesai per hari</h3>
-                <span>7 hari terakhir</span>
-            </div>
-
-            <div class="bars">
-                <div class="bar-col" style="--v:2"><b>2</b><i class="chart-bar"></i><span>Sen</span></div>
-                <div class="bar-col" style="--v:4"><b>4</b><i class="chart-bar"></i><span>Sel</span></div>
-                <div class="bar-col" style="--v:3"><b>3</b><i class="chart-bar"></i><span>Rab</span></div>
-                <div class="bar-col" style="--v:5"><b>5</b><i class="chart-bar"></i><span>Kam</span></div>
-                <div class="bar-col" style="--v:2"><b>2</b><i class="chart-bar"></i><span>Jum</span></div>
-                <div class="bar-col" style="--v:1"><b>1</b><i class="chart-bar"></i><span>Sab</span></div>
-                <div class="bar-col" style="--v:2"><b>2</b><i class="chart-bar"></i><span>Min</span></div>
-            </div>
-
-        </article>
-
-    </section>
-
-    {{-- DEADLINE --}}
-    <section class="deadline-section">
-
-        <div class="section-head">
-            <h3>Deadline terdekat</h3>
-            <a href="#">Lihat semua &rarr;</a>
-        </div>
-
-        <div class="deadline-grid">
-
-            <article class="dl-card dl-urgent">
-                <span class="dl-badge">
-                    <svg class="ic"><use href="#i-clock" /></svg>
-                    2 hari lagi
-                </span>
-                <h4>Revisi proposal skripsi</h4>
-                <small>5 Nov 2026</small>
             </article>
 
-            <article class="dl-card">
-                <span class="dl-badge">
-                    <svg class="ic"><use href="#i-clock" /></svg>
-                    13 hari lagi
-                </span>
-                <h4>Belajar Eloquent</h4>
-                <small>16 Nov 2026</small>
+
+            {{-- GRAFIK BATANG --}}
+            <article class="panel min-w-0">
+
+                <div class="panel-head">
+                    <h3>Tugas selesai per hari</h3>
+                    <span>7 hari terakhir</span>
+                </div>
+
+                <div class="bars">
+
+                    @php
+                        $maxBar = max(1, collect($barChartData)->max('total'));
+                    @endphp
+
+                    @foreach ($barChartData as $bar)
+                        <div class="bar-col" style="--v: {{ ($bar['total'] / $maxBar) * 5 }}">
+                            <b>{{ $bar['total'] }}</b>
+                            <i class="chart-bar"></i>
+                            <span>{{ $bar['hari'] }}</span>
+                        </div>
+                    @endforeach
+
+                </div>
+
             </article>
 
-            <article class="dl-card">
-                <span class="dl-badge">
-                    <svg class="ic"><use href="#i-clock" /></svg>
-                    21 hari lagi
-                </span>
-                <h4>Beli kado ulang tahun</h4>
-                <small>24 Nov 2026</small>
-            </article>
 
-        </div>
+        </section>
 
-    </section>
+        {{-- DEADLINE TERDEKAT --}}
+        <section class="deadline-section space-y-4">
 
-    {{-- BANNER RATING --}}
-    <section class="rate-banner">
+            <div class="section-head">
+                <h3>Deadline terdekat</h3>
 
-        <div>
-            <div class="rate-stars" aria-hidden="true">★★★★★</div>
-            <h3>Bagaimana KejarDedlen buatmu?</h3>
-            <p>Ceritakan pengalamanmu mengejar deadline.</p>
-        </div>
+                <div class="flex flex-wrap gap-3 text-sm">
+                    <a href="{{ route('user.mytasks.index') }}">
+                        Tugas Saya →
+                    </a>
 
-        <button type="button" class="rate-btn" id="open-rating">
-            Kirim rating
-        </button>
+                    <a href="{{ route('user.teamtasks.index') }}">
+                        Tugas Kelompok →
+                    </a>
+                </div>
+            </div>
 
-    </section>
+            <div class="deadline-grid">
+                @forelse ($upcomingTasks as $task)
+                    <article class="dl-card dl-urgent">
+                        <span class="dl-badge">
+                            <svg class="ic">
+                                <use href="#i-clock" />
+                            </svg>
+                            {{ \Carbon\Carbon::parse($task->deadline)->isToday()
+                                ? 'Hari ini'
+                                : (int) today()->diffInDays($task->deadline) . ' hari lagi' }}
+                        </span>
 
-</main>
+                        <h4>{{ $task->judul }}</h4>
+                        <small>
+                            Deadline: {{ \Carbon\Carbon::parse($task->deadline)->format('d M Y') }}
+                        </small>
 
-{{-- MODAL RATING --}}
-<div class="modal" id="rating-modal" aria-hidden="true">
+                        <span
+                            class="inline-flex mt-3 px-3 py-1 rounded-full text-xs font-medium
+                            {{ $task->jenis_tugas == 'Tugas Saya' ? 'bg-blue-50 text-blue-700' : 'bg-purple-50 text-purple-700' }}">
+                            {{ $task->jenis_tugas }}
+                        </span>
 
-    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="rating-title">
+                    </article>
+                @empty
+                    <div class="col-span-full py-10 text-center">
+                        <h3 class="text-base font-semibold text-slate-700">
+                            Yeay! Tidak ada tugas yang mendekati deadline.
+                        </h3>
+                    </div>
+                @endforelse
 
-        <button type="button" class="modal-close" id="rating-close" aria-label="Tutup">
-            &times;
-        </button>
+            </div>
 
-        <h3 id="rating-title">Beri rating dan ulasan</h3>
-        <p class="modal-sub">Seberapa membantu KejarDedlen untukmu?</p>
+        </section>
 
-        <div class="star-row" role="group" aria-label="Pilih rating">
 
-            @for ($i = 1; $i <= 5; $i++)
-                <button type="button" class="star" data-value="{{ $i }}"
-                    aria-label="{{ $i }} bintang">
-                    <svg viewBox="0 0 24 24">
-                        <path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z" />
-                    </svg>
+        {{-- BANNER RATING & MODAL --}}
+        @if (!auth()->user()->ratings()->exists())
+
+            {{-- BANNER RATING --}}
+            <section class="rate-banner">
+                <div>
+                    <div class="rate-stars" aria-hidden="true">★★★★★</div>
+                    <h3>Bagaimana KejarDedlen buatmu?</h3>
+                    <p>Ceritakan pengalamanmu mengejar deadline.</p>
+                </div>
+
+                <button type="button" class="rate-btn" id="open-rating">
+                    Kirim rating
                 </button>
-            @endfor
+            </section>
 
-        </div>
+            {{-- MODAL RATING --}}
+            <div class="modal" id="rating-modal" aria-hidden="true">
 
-        <label class="review-label" for="rating-text">
-            Tulis ulasanmu (opsional)
-        </label>
+                <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="rating-title">
 
-        <div class="review-wrap">
-            <textarea id="rating-text" maxlength="200"
-                placeholder="Ceritakan pengalamanmu menggunakan KejarDedlen..."></textarea>
+                    <button type="button" class="modal-close" id="rating-close" aria-label="Tutup">
+                        &times;
+                    </button>
 
-            <span class="review-count" id="rating-count">0/200</span>
-        </div>
+                    <h3 id="rating-title">Beri rating dan ulasan</h3>
+                    <p class="modal-sub">Seberapa membantu KejarDedlen untukmu?</p>
 
-        <p class="review-note">
-            Ulasanmu akan tampil di halaman depan bersama namamu.
-        </p>
+                    <form action="{{ route('user.rating.store') }}" method="POST" id="rating-form">
+                        @csrf
 
-        <p class="rating-error" id="rating-error" role="alert"></p>
+                        {{-- Nilai rating --}}
+                        <input type="hidden" name="rating" id="rating-value">
 
-        <div class="modal-actions">
-            <button type="button" class="btn-cancel" id="rating-cancel">Batal</button>
-            <button type="button" class="btn-send" id="rating-send">Kirim</button>
-        </div>
+                        <div class="star-row" role="group" aria-label="Pilih rating">
+                            @for ($i = 1; $i <= 5; $i++)
+                                <button type="button" class="star" data-value="{{ $i }}"
+                                    aria-label="{{ $i }} bintang">
+                                    <svg viewBox="0 0 24 24">
+                                        <path
+                                            d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z" />
+                                    </svg>
+                                </button>
+                            @endfor
+                        </div>
 
-    </div>
-</div>
+                        <label class="review-label" for="rating-text">
+                            Tulis ulasanmu (opsional)
+                        </label>
 
-@endsection
+                        <div class="review-wrap">
+                            <textarea id="rating-text" name="ulasan" maxlength="200"
+                                placeholder="Ceritakan pengalamanmu menggunakan KejarDedlen..."></textarea>
 
-@push('scripts')
+                            <span class="review-count" id="rating-count">0/200</span>
+                        </div>
 
- <script src="{{ asset('assets/app.js') }}"></script>
-@endpush
+                        <p class="review-note">
+                            Ulasanmu akan tampil di halaman depan bersama namamu.
+                        </p>
+
+                        <p class="rating-error" id="rating-error" role="alert"></p>
+
+                        <div class="modal-actions">
+                            <button type="button" class="btn-cancel" id="rating-cancel">
+                                Batal
+                            </button>
+
+                            <button type="submit" class="btn-send" id="rating-send">
+                                Kirim
+                            </button>
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+
+        @endif
+
+
+    @endsection
+
+    @push('scripts')
+        <script src="{{ asset('assets/app.js') }}"></script>
+    @endpush

@@ -1,22 +1,54 @@
 <?php
 
-
+use App\Http\Controllers\ChatController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\MytasksController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\RatingController;
 use App\Http\Controllers\TeamController;
 use App\Http\Controllers\TeamInvitationController;
 use App\Http\Controllers\TeamTaskController;
 use App\Http\Controllers\UserController;
+use App\Models\Rating;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
-Route::view('/', 'welcome')->name('home');
+
+Route::get('/', function () {
+
+    $ratings = Rating::with('user')
+        ->latest()
+        ->get();
+
+    $totalRatings = $ratings->count();
+
+    $averageRating = $totalRatings > 0
+        ? round($ratings->avg('rating'), 1)
+        : 0;
+
+    $ratingCounts = [];
+
+    for ($i = 1; $i <= 5; $i++) {
+        $ratingCounts[$i] = $ratings->where('rating', $i)->count();
+    }
+
+    return view('welcome', compact(
+        'ratings',
+        'totalRatings',
+        'averageRating',
+        'ratingCounts'
+    ));
+})->name('home');
+
 
 Auth::routes();
 
+Route::post('/api/chat', [ChatController::class, 'sendMessage']);
+
 Route::middleware(['auth'])->group(function () {
 
-    Route::get('/dashboard', [UserController::class, 'index'])->name('user.dashboard');
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('user.dashboard');
+    Route::post('/rating', [RatingController::class, 'store'])->name('user.rating.store');
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile');
     Route::put('/profile', [ProfileController::class, 'updateProfile'])->name('profile.update');
 
@@ -46,12 +78,18 @@ Route::middleware(['auth'])->group(function () {
         Route::delete('/{teamId}/delete', [TeamController::class, 'destroy'])->name('deleteteam');
 
         Route::get('/{teamId}/thetask', [TeamTaskController::class, 'index'])->name('thetask');
-        
+        Route::get('/{teamId}/create', [TeamTaskController::class, 'create'])->name('create');
+        Route::post('/{teamId}/create', [TeamTaskController::class, 'store'])->name('tasks.store');
+        Route::patch('/task/{id}/status', [TeamTaskController::class, 'updateStatus'])->name('status');
+        Route::get('/task/{id}/detail', [TeamTaskController::class, 'detail'])->name('detail');
+        Route::get('/task/{id}/edit', [TeamTaskController::class, 'edit'])->name('edit');
+        Route::put('/task/{id}/update', [TeamTaskController::class, 'update'])->name('update');
+        Route::delete('/task/{id}/delete', [TeamTaskController::class, 'delete'])->name('delete');
+        Route::post('/task/{id}/subtasks', [TeamTaskController::class, 'storeSubtask'])->name('subtasks.store');
+        Route::patch('/task/{id}/subtasks/{subtaskId}/toggle', [TeamTaskController::class, 'toggleSubtask'])->name('subtasks.toggle');
+        Route::delete('/task/{id}/subtasks/{subtaskId}', [TeamTaskController::class, 'deleteSubtask'])->name('subtasks.delete');
+
         Route::post('/invitations/{invitationId}/accept', [TeamInvitationController::class, 'accept'])->name('invitations.accept');
         Route::post('/invitations/{invitationId}/reject', [TeamInvitationController::class, 'reject'])->name('invitations.reject');
-        Route::view('/create', 'user.teamtasks.create')->name('create');
-        Route::view('/detail', 'user.teamtasks.detail')->name('detail');
-        Route::view('/edit', 'user.teamtasks.edit')->name('edit');
-        
     });
 });

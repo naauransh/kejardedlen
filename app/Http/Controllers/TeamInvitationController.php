@@ -31,6 +31,8 @@ class TeamInvitationController extends Controller
                 'status' => 'accepted',
             ]);
         });
+
+        return redirect()->route('user.teamtasks.index')->with('success', 'Undangan berhasil diterima!');
     }
 
     public function reject($invitationId) 

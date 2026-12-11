@@ -36,9 +36,10 @@ class MytasksController extends Controller
                     $query->where('status', 'selesai');
                 }
             ])
+            ->orderByRaw("CASE WHEN status = 'selesai' THEN 1 ELSE 0 END ASC")
             ->orderByRaw("FIELD(prioritas, 'tinggi', 'sedang', 'rendah')")
             ->orderBy('deadline', 'asc')
-            ->paginate(10)
+            ->paginate(6)
             ->withQueryString();
 
         return view('user.mytasks.index', compact('task', 'search', 'status', 'prioritas'));
@@ -114,7 +115,7 @@ class MytasksController extends Controller
             'prioritas' => 'required|in:rendah,sedang,tinggi',
             'deadline' => 'required|date',
             'status' => 'required|in:belum,proses,selesai',
-            'usbtasks' => 'nullable|array',
+            'subtasks' => 'nullable|array',
             'subtasks.*' => 'required|string|max:255',
         ]);
 
@@ -175,7 +176,7 @@ class MytasksController extends Controller
             'parent_id' => $parent->id,
         ]);
 
-        return redirect()->route('user.mytasks.detail', $parent->id);
+        return redirect()->route('user.mytasks.edit', $parent->id);
     }
 
     public function deleteSubtask($id, $subtaskId)
@@ -188,7 +189,7 @@ class MytasksController extends Controller
 
         $subtask->delete();
 
-        return redirect()->route('user.mytasks.detail', $parent->id);
+        return redirect()->route('user.mytasks.edit', $parent->id);
     }
 
     public function toggleSubtask($id, $subtaskId)
@@ -207,6 +208,7 @@ class MytasksController extends Controller
         return redirect()->route('user.mytasks.detail', $parent->id);
     }
 
+
     public function updateStatus(Request $request, $id)
     {
         $data = $request->validate([
@@ -218,6 +220,13 @@ class MytasksController extends Controller
             ->findOrFail($id);
 
         $task->status = $data['status'];
+
+        if ($data['status'] === 'selesai') {
+            $task->completed_at = $task->completed_at ?? now();
+        } else {
+            $task->completed_at = null;
+        }
+
         $task->save();
 
         return redirect()->route('user.mytasks.index');

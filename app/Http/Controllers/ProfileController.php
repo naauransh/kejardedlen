@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Mytasks;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 
@@ -9,9 +10,24 @@ class ProfileController extends Controller
 {
     public function edit(Request $request)
     {
-        return view('user.profile', [
-            'user' => $request->user(),
-        ]);
+        $user = $request->user();
+
+        $totalTasks = Mytasks::where('user_id', $user->id)->count();
+
+        $processTasks = Mytasks::where('user_id', $user->id)
+            ->where('status', 'proses')
+            ->count();
+
+        $completedTasks = Mytasks::where('user_id', $user->id)
+            ->where('status', 'selesai')
+            ->count();
+
+        return view('user.profile', compact(
+            'user',
+            'totalTasks',
+            'processTasks',
+            'completedTasks'
+        ));
     }
 
     public function updateProfile(Request $request)

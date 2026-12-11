@@ -7,24 +7,25 @@ use Illuminate\Database\Eloquent\Model;
 class TeamTask extends Model
 {
     protected $fillable = [
-        'team_id',
-        'created_by',
-        'judul',
-        'deskripsi',
-        'prioritas',
-        'deadline',
-        'status',
-        'parent_id',
-    ];
+    'team_id',
+    'created_by',
+    'judul',
+    'deskripsi',
+    'prioritas',
+    'deadline',
+    'status',
+    'parent_id',
+    'completed_by',
+];
 
     public function team()
     {
-        return $this->bslongsTo(Team::class);
+        return $this->belongsTo(Team::class);
     }
 
     public function creator()
     {
-        return $this->belonsTo(User::class, 'created_by');
+        return $this->belongsTo(User::class, 'created_by');
     }
 
     public function parentTask()
@@ -34,6 +35,10 @@ class TeamTask extends Model
 
     public function subTasks()
     {
-        return $this->hasMany(teamTask::class, 'parent_id');
+        return $this->hasMany(TeamTask::class, 'parent_id');
+    }
+    public function completedBy()
+    {
+        return $this->belongsTo(User::class, 'completed_by');
     }
 }

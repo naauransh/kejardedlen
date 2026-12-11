@@ -64,14 +64,27 @@
                                 <strong>{{ $member->user->name }}</strong>
                                 <small>Anggota</small>
                             </div>
-                            <form method="POST"
-                                action="{{ route('user.teamtasks.managemember.delete', [$team->id, $member->user->id]) }}">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="mm-btn" data-confirm-title="Keluarkan anggota ini?"
-                                    data-confirm-desc="{{ $member->user->name }} akan dikeluarkan dari Kelompok Skripsi."
-                                    data-confirm-ok="Keluarkan">Keluarkan</button>
-                            </form>
+                            @if (auth()->id() == $team->created_by)
+                                {{-- Tombol khusus owner --}}
+                                <form method="POST"
+                                    action="{{ route('user.teamtasks.managemember.delete', [$team->id, $member->user->id]) }}">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="mm-btn" data-confirm-title="Keluarkan anggota ini?"
+                                        data-confirm-desc="{{ $member->user->name }} akan dikeluarkan dari kelompok."
+                                        data-confirm-ok="Keluarkan">Keluarkan</button>
+                                </form>
+                            @elseif (auth()->id() == $member->user_id)
+                                {{-- Tombol anggota untuk keluar sendiri --}}
+                                <form method="POST"
+                                    action="{{ route('user.teamtasks.managemember.delete', [$team->id, $member->user->id]) }}">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="mm-btn" data-confirm-title="Keluar dari kelompok?"
+                                        data-confirm-desc="Kamu akan keluar dari kelompok ini."
+                                        data-confirm-ok="Keluar">Keluar</button>
+                                </form>
+                            @endif
                         </li>
                     @empty
                         <li class="mm-member">

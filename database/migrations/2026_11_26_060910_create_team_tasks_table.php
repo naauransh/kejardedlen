@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('team_tasks', function (Blueprint $table) {
             $table->id();
             $table->foreignId('team_id')->constrained('teams')->cascadeOnDelete();
-            $table->foreignId('created_by')->constrained('users')->cascadenDelete();
+            $table->foreignId('created_by')->constrained('users')->cascadeOnDelete();
             $table->string('judul');
             $table->text('deskripsi')->nullable();
             $table->enum ('prioritas', ['rendah', 'sedang', 'tinggi'])->default('sedang');

@@ -72,7 +72,7 @@
             <div class="at-subtask">
                 <div class="at-subtask-head">
                     <h3>Sub-task</h3>
-                    <span class="at-count">5 langkah</span>
+                    <span class="at-count">{{ $task->subTasks->count() }} langkah</span>
                 </div>
 
                 <!-- Daftar langkah (bisa diedit langsung) -->
@@ -82,27 +82,51 @@
                             <span class="at-num">{{ $index + 1 }}</span>
                             <input type="text" name="subtasks[{{ $subtask->id }}]" value="{{ $subtask->judul }}"
                                 aria-label="{{ $index + 1 }}">
-                            <button type="button" class="at-edit-del" aria-label="Hapus langkah 1"><svg class="ic">
+                            <button type="submit" form="delete-subtask-{{ $subtask->id }}" class="at-edit-del"
+                                aria-label="Hapus langkah {{ $index + 1 }}">
+                                <svg class="ic">
                                     <use href="#i-trash" />
-                                </svg></button>
+                                </svg>
+                            </button>
                         </li>
                     @endforeach
                 </ul>
 
                 <!-- Tambah langkah baru -->
-                <div class="at-subtask-add">
-                    <input type="text" id="subtask-input" placeholder="Tambah sub-task..." aria-label="Tambah sub-task">
-                    <button type="submit" class="at-btn-outline">Tambah</button>
+                <form method="POST" action="{{ route('user.mytasks.subtasks.store', $task->id) }}">
+                    @csrf
+                    <div class="at-subtask-add">
+                        <input type="text" name="judul" form="add-subtask-form" id="subtask-input"
+                            placeholder="Tambah sub-task..." aria-label="Tambah sub-task" required>
+
+                        <button type="submit" form="add-subtask-form" class="at-btn-outline">
+                            Tambah
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Tombol aksi -->
+                <div class="at-actions">
+                    <a href="{{ route('user.mytasks.index') }}" class="at-btn-outline">Batal</a>
+                    <button type="submit" class="at-btn-solid">Simpan</button>
                 </div>
             </div>
 
-            <!-- Tombol aksi -->
-            <div class="at-actions">
-                <a href="{{ route('user.mytasks.index') }}" class="at-btn-outline">Batal</a>
-                <button type="submit" class="at-btn-solid">Simpan</button>
-            </div>
+
 
         </form>
-
+        {{-- FORM TAMBAH SUBTASK --}}
+        <form id="add-subtask-form" method="POST" action="{{ route('user.mytasks.subtasks.store', $task->id) }}">
+            @csrf
+        </form>
+        
+        {{-- FORM HAPUS SUBTASK --}}
+        @foreach ($task->subTasks as $subtask)
+            <form id="delete-subtask-{{ $subtask->id }}" method="POST"
+                action="{{ route('user.mytasks.subtasks.delete', [$task->id, $subtask->id]) }}">
+                @csrf
+                @method('DELETE')
+            </form>
+        @endforeach
     </main>
 @endsection

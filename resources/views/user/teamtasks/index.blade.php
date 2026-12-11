@@ -8,7 +8,7 @@
     <main class="dash-content">
 
         <!-- Judul halaman + tombol buat kelompok -->
-        <div class="gp-head">
+        <div class="gp-head mb-5">
             <div>
                 <h2 class="gp-title">Kelompokmu</h2>
                 <p class="gp-sub">Kerjakan tujuan besar bersama teman.</p>
@@ -74,6 +74,13 @@
             @endforelse
         </section>
 
+        {{-- Pagination Kelompok --}}
+        @if ($teams->hasPages())
+            <div class="mt-6">
+                {{ $teams->links() }}
+            </div>
+        @endif
+
         <!-- Undangan masuk -->
         <section class="gp-invites">
             <h3 class="gp-invites-title">Undangan masuk</h3>
@@ -103,17 +110,22 @@
             @empty
                 <div class="col-span-full py-10 text-center">
                     <h3 class="text-base font-semibold text-slate-700">
-                        Belum Ada Kelompok
+                        Belum Ada Undangan Masuk
                     </h3>
 
                     <p class="mt-1 text-sm text-slate-500">
-                         Buat kelompok dan ajak temanmu untuk mulai berkolaborasi bersama!
+                        Undangan yang kamu terima akan muncul di sini.
                     </p>
                 </div>
             @endforelse
-            
-        </section>
 
+        </section>
+        {{-- Pagination Undangan --}}
+        @if ($invitations->hasPages())
+            <div class="mt-6">
+                {{ $invitations->links() }}
+            </div>
+        @endif
     </main>
 
 @endsection

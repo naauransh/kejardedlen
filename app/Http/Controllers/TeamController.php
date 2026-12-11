@@ -19,13 +19,14 @@ class TeamController extends Controller
             })
             ->withCount('members')
             ->latest()
-            ->get();
+            ->paginate(6, ['*'], 'teams_page');
+
 
         $invitations = TeamInvitation::with('team', 'inviter')
             ->where('user_id', auth()->id())
             ->where('status', 'pending')
             ->latest()
-            ->get();
+            ->paginate(6, ['*'], 'invitations_page');
 
         return view('user.teamtasks.index', compact('teams', 'invitations'));
     }
@@ -44,7 +45,7 @@ class TeamController extends Controller
 
         $team = Team::create([
             'judul' => $data['judul'],
-            'deskripsi' => $data['deskripsi'] ?? null,
+            'deskripsi' => $data['deskripsi'] ?? '',
             'created_by' => auth()->id(),
         ]);
 
@@ -110,7 +111,12 @@ class TeamController extends Controller
     public function manageMember($teamId)
     {
         $team = Team::where('id', $teamId)
-            ->where('created_by', auth()->id())
+            ->where(function ($query) {
+                $query->where('created_by', auth()->id())
+                    ->orWhereHas('members', function ($query) {
+                        $query->where('user_id', auth()->id());
+                    });
+            })
             ->with('creator', 'members.user')
             ->firstOrFail();
 
@@ -120,8 +126,13 @@ class TeamController extends Controller
     public function update(Request $request, $teamId)
     {
         $team = Team::where('id', $teamId)
-        ->where('created_by', auth()->id())
-        ->firstOrFail();
+            ->where(function ($query) {
+                $query->where('created_by', auth()->id())
+                    ->orWhereHas('members', function ($query) {
+                        $query->where('user_id', auth()->id());
+                    });
+            })
+            ->firstOrFail();
 
         $data = $request->validate([
             'judul' => 'required|string|max:255',
@@ -138,16 +149,22 @@ class TeamController extends Controller
         $team = Team::findOrFail($teamId);
 
         $member = TeamMember::where('team_id', $teamId)
-        ->where('user_id', $userId)
-        ->firstOrFail();
+            ->where('user_id', $userId)
+            ->firstOrFail();
 
         if ($team->created_by != auth()->id() && $member->user_id != auth()->id()) {
             abort(403);
-            }
+        }
 
-            $member->delete();
+        $member->delete();
 
+        if ($team->created_by == auth()->id()) {
             return back()->with('success', 'Anggota berhasil dikeluarkan!');
+        }
+
+        return redirect()
+            ->route('user.teamtasks.index')
+            ->with('success', 'Kamu berhasil keluar dari kelompok!');
     }
 
     public function destroy($teamId)

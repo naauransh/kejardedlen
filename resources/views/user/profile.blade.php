@@ -17,9 +17,9 @@
                 <p class="pf-email">{{ $user->email }} </p>
 
                 <div class="pf-stats">
-                    <div><strong>5</strong><span>Total</span></div>
-                    <div><strong>1</strong><span>Proses</span></div>
-                    <div><strong>2</strong><span>Selesai</span></div>
+                    <div><strong>{{ $totalTasks }}</strong><span>Total</span></div>
+                    <div><strong>{{ $processTasks }}</strong><span>Proses</span></div>
+                    <div><strong>{{ $completedTasks }}</strong><span>Selesai</span></div>
                 </div>
             </aside>
 
@@ -29,6 +29,14 @@
                 @method('PUT')
                 <h2 class="pf-title">Profil saya</h2>
                 <p class="pf-sub">Perbarui informasi akunmu.</p>
+
+                @if ($errors->any())
+                    <div class="pf-error">
+                        @foreach ($errors->all() as $error)
+                            <p>{{ $error }}</p>
+                        @endforeach
+                    </div>
+                @endif
 
                 <div class="pf-grid">
                     <div class="pf-field">
@@ -46,7 +54,15 @@
 
                 <!-- Ganti password -->
                 <section class="pf-section">
-                    <h3>Ganti password</h3>
+                    <h3 class="mb-5">Ganti password</h3>
+
+                    @if ($errors->any())
+                        <div class="pf-error">
+                            @foreach ($errors->all() as $error)
+                                <p>{{ $error }}</p>
+                            @endforeach
+                        </div>
+                    @endif
 
                     <div class="pf-grid">
                         <div class="pf-field">
@@ -63,7 +79,8 @@
 
                         <div class="pf-field">
                             <label for="new_password_confirmation">Konfirmasi password baru</label>
-                            <input type="password" id="new_password_confirmation" name="new_password_confirmation" autocomplete="new-password">
+                            <input type="password" id="new_password_confirmation" name="new_password_confirmation"
+                                autocomplete="new-password">
                         </div>
                     </div>
                 </section>

@@ -105,15 +105,7 @@
                             </form>
                             <label for="st{{ $subtask->id }}">{{ $subtask->judul }}</label>
 
-                            <form method="POST"
-                                action="{{ route('user.mytasks.subtasks.delete', [$task->id, $subtask->id]) }}">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="td-del" aria-label="Hapus sub-task"><svg class="ic">
-                                        <use href="#i-trash" />
-                                    </svg>
-                                </button>
-                            </form>
+                            
                         </li>
                     @empty
                         <div class="col-span-full py-10 text-center">

@@ -7,7 +7,7 @@
 @section('content')
     <main class="dash-content">
 
-        <a href="{{ route('user.teamtasks.thetask') }}" class="mm-back">
+        <a href="{{ route('user.teamtasks.thetask', $task->team_id) }}" class="mm-back">
             <svg class="ic">
                 <use href="#i-back" />
             </svg>
@@ -19,7 +19,14 @@
             <svg class="ic">
                 <use href="#i-clock" />
             </svg>
-            Deadline 2 hari lagi. Pastikan tugas ini segera selesai.
+            @if (now()->startOfDay()->diffInDays($task->deadline, false) > 0)
+                Deadline {{ now()->startOfDay()->diffInDays($task->deadline, false) }} hari lagi. Pastikan tugasmu telah
+                selesai dikerjakan!
+            @elseif (now()->isSameDay($task->deadline))
+                Deadline hari ini. Pastikan tugasmu telah selesai dikerjakan!
+            @else
+                Deadline sudah terlewat.
+            @endif
         </div>
 
         <!-- Kartu detail -->
@@ -29,22 +36,34 @@
             <div class="td-head">
                 <div class="td-head-text">
                     <div class="td-badges">
-                        <span class="tk-prio tk-prio-high">Tinggi</span>
+                        <span class="tk-prio tk-prio-high">{{ $task->prioritas }}</span>
                         <span class="tk-badge tk-badge-warn"><svg class="ic">
                                 <use href="#i-clock" />
-                            </svg>2 hari lagi</span>
+                            </svg>
+                            @if (now()->startOfDay()->diffInDays($task->deadline, false) > 0)
+                                {{ now()->startOfDay()->diffInDays($task->deadline, false) }} hari lagi.
+                            @elseif (now()->isSameDay($task->deadline))
+                                Hari ini.
+                            @else
+                                Terlewat.
+                            @endif
+                        </span>
                     </div>
-                    <h2 class="td-title">Revisi proposal skripsi</h2>
-                    <p class="td-desc">Perbaiki latar belakang dan rumusan masalah.</p>
+                    <h2 class="td-title">{{ $task->judul }}</h2>
+                    <p class="td-desc">{{ $task->deskripsi }}</p>
                 </div>
 
                 <div class="td-actions">
-                    <a href="{{ route('user.teamtasks.edit') }}" class="td-btn"><svg class="ic">
+                    <a href="{{ route('user.teamtasks.edit', $task->id) }}" class="td-btn"><svg class="ic">
                             <use href="#i-edit" />
                         </svg>Edit</a>
-                    <button type="button" class="td-btn" data-open-delete><svg class="ic">
+                    <button type="button" class="td-btn td-btn-danger" data-open-delete
+                        data-delete-url="{{ route('user.teamtasks.delete', $task->id) }}">
+                        <svg class="ic">
                             <use href="#i-trash" />
-                        </svg>Hapus</button>
+                        </svg>
+                        Hapus
+                    </button>
                 </div>
             </div>
 
@@ -52,67 +71,62 @@
             <div class="td-info">
                 <div>
                     <span class="td-label">Deadline</span>
-                    <strong class="td-deadline">5 Nov 2026</strong>
+                    <strong class="td-deadline">{{ $task->deadline }}</strong>
                 </div>
                 <div>
                     <span class="td-label">Status</span>
                     <div class="td-seg">
-                        <button type="button" class="active">Belum</button>
-                        <button type="button">Proses</button>
-                        <button type="button">Selesai</button>
+                        <button type="button" class="{{ $task->status == 'belum' ? 'active' : '' }}">Belum</button>
+                        <button type="button" class="{{ $task->status == 'proses' ? 'active' : '' }}">Proses</button>
+                        <button type="button" class="{{ $task->status == 'selesai' ? 'active' : '' }}">Selesai</button>
                     </div>
                 </div>
             </div>
 
             <!-- Sub-task -->
             <section class="td-sub">
-                <h3>Sub-task 1/5</h3>
+                <h3>Sub-task {{ $completedSubtasks }}/{{ $totalSubtasks }}</h3>
 
                 <div class="td-sub-meta">
-                    <span>Sub-task 1/5</span><b>20%</b>
+                    <span>Sub-task {{ $completedSubtasks }}/{{ $totalSubtasks }}</span><b>{{ $progress }}%</b>
                 </div>
-                <div class="td-progress"><i style="--p:20%"></i></div>
+                <div class="td-progress"><i style="--p:{{ $progress }}%"></i></div>
 
                 <ul class="td-list">
-                    <li class="td-item">
-                        <input type="checkbox" id="st1" checked>
-                        <label for="st1">Langkah 1: Revisi proposal skripsi</label>
-                        <button type="button" class="td-del" aria-label="Hapus sub-task"><svg class="ic">
-                                <use href="#i-trash" />
-                            </svg></button>
-                    </li>
-                    <li class="td-item">
-                        <input type="checkbox" id="st2">
-                        <label for="st2">Langkah 2: Revisi proposal skripsi</label>
-                        <button type="button" class="td-del" aria-label="Hapus sub-task"><svg class="ic">
-                                <use href="#i-trash" />
-                            </svg></button>
-                    </li>
-                    <li class="td-item">
-                        <input type="checkbox" id="st3">
-                        <label for="st3">Langkah 3: Revisi proposal skripsi</label>
-                        <button type="button" class="td-del" aria-label="Hapus sub-task"><svg class="ic">
-                                <use href="#i-trash" />
-                            </svg></button>
-                    </li>
-                    <li class="td-item">
-                        <input type="checkbox" id="st4">
-                        <label for="st4">Langkah 4: Revisi proposal skripsi</label>
-                        <button type="button" class="td-del" aria-label="Hapus sub-task"><svg class="ic">
-                                <use href="#i-trash" />
-                            </svg></button>
-                    </li>
-                    <li class="td-item">
-                        <input type="checkbox" id="st5">
-                        <label for="st5">Langkah 5: Revisi proposal skripsi</label>
-                        <button type="button" class="td-del" aria-label="Hapus sub-task"><svg class="ic">
-                                <use href="#i-trash" />
-                            </svg></button>
-                    </li>
+                    @forelse ($task->subTasks as $subtask)
+                        <li class="td-item">
+                            <form method="POST"
+                                action="{{ route('user.teamtasks.subtasks.toggle', [$task->id, $subtask->id]) }}">
+                                @csrf
+                                @method('PATCH')
+
+                                <input type="checkbox" id="st{{ $subtask->id }}"
+                                    {{ $subtask->status == 'selesai' ? 'checked' : '' }} onchange="this.form.submit()">
+                            </form>
+                            <label for="st{{ $subtask->id }}">
+                                {{ $subtask->judul }}
+
+                                @if ($subtask->status == 'selesai' && $subtask->completedBy)
+                                    <small> — Diselesaikan oleh {{ $subtask->completedBy->name }}</small>
+                                @endif
+                            </label>
+                        </li>
+                    @empty
+                        <div class="col-span-full py-10 text-center">
+                            <h3 class="text-base font-semibold text-slate-700">
+                                Belum Ada Subtask
+                            </h3>
+
+                            <p class="mt-1 text-sm text-slate-500">
+                                Tambahkan subtask untuk memudahkanmu!
+                            </p>
+                        </div>
+                    @endforelse
                 </ul>
 
-                <form class="td-add" action="#" method="post">
-                    <input type="text" name="subtask" placeholder="Tambah sub-task..." aria-label="Tambah sub-task">
+                <form method="POST" action="{{ route('user.teamtasks.subtasks.store', $task->id) }}" class="td-add">
+                    @csrf
+                    <input type="text" name="judul" placeholder="Tambah sub-task..." aria-label="Tambah sub-task">
                     <button type="submit" class="td-btn">Tambah</button>
                 </form>
             </section>
@@ -121,7 +135,6 @@
 
     </main>
 
-    <!-- PINDAHKAN KOMPONEN MODAL KE LUAR KONTEN UTAMA (DI SINI) -->
     <x-delete-modal />
 
     <script src="{{ asset('assets/app.js') }}"></script>
