@@ -176,7 +176,7 @@ class MytasksController extends Controller
             'parent_id' => $parent->id,
         ]);
 
-        return redirect()->route('user.mytasks.edit', $parent->id);
+        return redirect()->route('user.mytasks.detail', $parent->id);
     }
 
     public function deleteSubtask($id, $subtaskId)
